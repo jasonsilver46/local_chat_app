@@ -1,0 +1,44 @@
+{% extends 'chat/base.html' %}
+
+{% block title %}Inscription - Chat Local{% endblock %}
+
+{% block content %}
+<div class="content-box" style="max-width: 500px; margin: 50px auto;">
+    <h2 style="text-align: center; color: #667eea; margin-bottom: 30px;">Inscription</h2>
+    
+    <form method="POST">
+        {% csrf_token %}
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Nom d'utilisateur</label>
+            <input type="text" name="username" required 
+                   style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px;">
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Email</label>
+            <input type="email" name="email" required 
+                   style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px;">
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Mot de passe</label>
+            <input type="password" name="password" required 
+                   style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px;">
+        </div>
+        
+        <div style="margin-bottom: 30px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Confirmer le mot de passe</label>
+            <input type="password" name="password_confirm" required 
+                   style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 16px;">
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 16px;">
+            S'inscrire
+        </button>
+    </form>
+    
+    <p style="text-align: center; margin-top: 20px;">
+        Déjà un compte ? <a href="{% url 'login_view' %}" style="color: #667eea; font-weight: 600;">Se connecter</a>
+    </p>
+</div>
+{% endblock %}

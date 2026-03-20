@@ -1,0 +1,199 @@
+{% extends 'chat/base.html' %}
+
+{% block title %}Mes Conversations{% endblock %}
+
+{% block extra_css %}
+<style>
+    .rooms-container {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .sidebar {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+
+    .main-content {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .room-item {
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        text-decoration: none;
+        display: block;
+        color: inherit;
+    }
+
+    .room-item:hover {
+        background: #f5f5f5;
+        border-color: #667eea;
+        transform: translateX(5px);
+    }
+
+    .room-name {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    .room-preview {
+        font-size: 13px;
+        color: #888;
+    }
+
+    .user-item {
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .user-item:hover {
+        background: #f0f0f0;
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        margin-right: 12px;
+    }
+
+    .create-room-form {
+        background: #f9f9f9;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .section-title {
+        color: #667eea;
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e0e0e0;
+    }
+
+    @media (max-width: 768px) {
+        .rooms-container {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="rooms-container">
+    <!-- Sidebar gauche -->
+    <div class="sidebar">
+        <h3 class="section-title">💬 Mes Conversations</h3>
+        
+        {% if rooms %}
+            {% for room in rooms %}
+                <a href="{% url 'room_detail' room.slug %}" class="room-item">
+                    <div class="room-name">{{ room.name }}</div>
+                    <div class="room-preview">
+                        {% if room.get_last_message %}
+                            {{ room.get_last_message.user.username }}: {{ room.get_last_message.content|truncatewords:5 }}
+                        {% else %}
+                            Aucun message
+                        {% endif %}
+                    </div>
+                </a>
+            {% endfor %}
+        {% else %}
+            <p style="color: #888; text-align: center; padding: 20px;">
+                Aucune conversation. Créez-en une ou démarrez une conversation privée !
+            </p>
+        {% endif %}
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="main-content">
+        <h3 class="section-title">➕ Créer un nouveau salon</h3>
+        <form method="POST" action="{% url 'create_room' %}" class="create-room-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Nom du salon</label>
+                <input type="text" name="name" required placeholder="Ex: Discussion générale">
+            </div>
+            <button type="submit" class="btn btn-primary">Créer le salon</button>
+        </form>
+
+        <h3 class="section-title">👥 Utilisateurs disponibles</h3>
+        <p style="color: #666; margin-bottom: 15px; font-size: 14px;">
+            Cliquez sur un utilisateur pour démarrer une conversation privée
+        </p>
+        
+        {% if users %}
+            <div style="max-height: 400px; overflow-y: auto;">
+                {% for user in users %}
+                    <form method="POST" action="{% url 'create_private_chat' %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <input type="hidden" name="user_id" value="{{ user.id }}">
+                        <button type="submit" class="user-item" style="border: none; background: none; width: 100%; text-align: left;">
+                            <div class="user-avatar">{{ user.username.0|upper }}</div>
+                            <div>
+                                <div style="font-weight: 600;">{{ user.username }}</div>
+                                <div style="font-size: 12px; color: #888;">
+                                    {% if user.profile.is_online %}
+                                        <span style="color: #4caf50;">● En ligne</span>
+                                    {% else %}
+                                        <span style="color: #888;">○ Hors ligne</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </button>
+                    </form>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color: #888; text-align: center; padding: 20px;">Aucun autre utilisateur disponible</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
